@@ -1,0 +1,176 @@
+{
+  "protein_id": "Rt7beta-HSDH_WT_264aa",
+  "wt_sequence": "MNLREKYGEWGIILGATEGVGKAFAEKIASEGMSVVLVGRREEKLQELGKSISETYGVDHMVIRADFAQSDCTDKIFEATKDLDMGFMSYVACFHTFGKLQDTPWEKHEQMINVNVMTFLKCFYHYMGIFAKQDRGAVINVSSLTAISSSPYNAQYGAGKSYIKKLTEAVAAECESTNVDVEVITLGTTITPSLLSNLPGGPAGEAVMKTAMTPEACVEEAFDNLGKSLSVIAGEHNKANVHNWQANKTDDEYIRYMGSFYSNN",
+  "mutations": [
+    {
+      "position": 29,
+      "wt": "S",
+      "mt": "K"
+    },
+    {
+      "position": 43,
+      "wt": "K",
+      "mt": "M"
+    },
+    {
+      "position": 45,
+      "wt": "Q",
+      "mt": "E"
+    },
+    {
+      "position": 48,
+      "wt": "G",
+      "mt": "A"
+    },
+    {
+      "position": 50,
+      "wt": "S",
+      "mt": "Y"
+    },
+    {
+      "position": 52,
+      "wt": "S",
+      "mt": "E"
+    },
+    {
+      "position": 54,
+      "wt": "T",
+      "mt": "K"
+    },
+    {
+      "position": 59,
+      "wt": "H",
+      "mt": "T"
+    },
+    {
+      "position": 63,
+      "wt": "R",
+      "mt": "K"
+    },
+    {
+      "position": 69,
+      "wt": "S",
+      "mt": "G"
+    },
+    {
+      "position": 87,
+      "wt": "M",
+      "mt": "L"
+    },
+    {
+      "position": 100,
+      "wt": "Q",
+      "mt": "E"
+    },
+    {
+      "position": 104,
+      "wt": "W",
+      "mt": "K"
+    },
+    {
+      "position": 108,
+      "wt": "E",
+      "mt": "Q"
+    },
+    {
+      "position": 116,
+      "wt": "M",
+      "mt": "N"
+    },
+    {
+      "position": 119,
+      "wt": "L",
+      "mt": "N"
+    },
+    {
+      "position": 122,
+      "wt": "F",
+      "mt": "L"
+    },
+    {
+      "position": 123,
+      "wt": "Y",
+      "mt": "G"
+    },
+    {
+      "position": 130,
+      "wt": "A",
+      "mt": "R"
+    },
+    {
+      "position": 133,
+      "wt": "D",
+      "mt": "N"
+    },
+    {
+      "position": 171,
+      "wt": "A",
+      "mt": "K"
+    },
+    {
+      "position": 174,
+      "wt": "E",
+      "mt": "K"
+    },
+    {
+      "position": 175,
+      "wt": "S",
+      "mt": "G"
+    },
+    {
+      "position": 218,
+      "wt": "E",
+      "mt": "D"
+    },
+    {
+      "position": 208,
+      "wt": "K",
+      "mt": "A"
+    },
+    {
+      "position": 222,
+      "wt": "D",
+      "mt": "K"
+    },
+    {
+      "position": 223,
+      "wt": "N",
+      "mt": "A"
+    },
+    {
+      "position": 227,
+      "wt": "S",
+      "mt": "K"
+    },
+    {
+      "position": 228,
+      "wt": "L",
+      "mt": "K"
+    },
+    {
+      "position": 241,
+      "wt": "H",
+      "mt": "A"
+    },
+    {
+      "position": 244,
+      "wt": "Q",
+      "mt": "L"
+    },
+    {
+      "position": 245,
+      "wt": "A",
+      "mt": "E"
+    },
+    {
+      "position": 249,
+      "wt": "D",
+      "mt": "K"
+    },
+    {
+      "position": 262,
+      "wt": "N",
+      "mt": "T"
+    }
+  ]
+}

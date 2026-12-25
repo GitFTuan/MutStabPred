@@ -1,0 +1,165 @@
+seed: 42
+task:
+  mutation_type: single
+  target: ddg
+  unit: kcal/mol
+  positive_means: destabilizing
+data:
+  train: dataset/train_single.jsonl
+  validation: dataset/val_single.jsonl
+  test: dataset/test_single.jsonl
+  grouping: one_protein_per_batch_item
+  batch_size_proteins: 1
+  num_workers: 4
+  amino_acid_order: ACDEFGHIKLMNPQRSTVWY
+  mutation_position_indexing: zero_based_internal_from_one_based_notation
+model:
+  protein_backbone:
+    type: esmfold
+    weights: weights/esmfold
+    local_files_only: true
+    gradient_checkpointing: true
+    tuning: lora
+    lora_initialization: A_kaiming_uniform_a_sqrt5_B_zeros_base_frozen
+    lora_rank: 16
+    lora_alpha: 16
+    lora_dropout: 0.1
+    lora_targets:
+    - proj
+    - o_proj
+    - g_proj
+    - mlp
+    - linear_q
+    - linear_k
+    - linear_v
+    - linear_o
+    - linear_g
+    lora_location: all
+    trunk_layers:
+    - 0
+    - 7
+    - 35
+    - 47
+  inverse_folding_backbone:
+    type: protein_mpnn
+    weights: weights/protein_mpnn/v_48_020.pt
+    require_checkpoint: true
+    automatic_download: false
+    hidden_dim: 128
+    encoder_layers: 3
+    decoder_layers: 3
+    neighbors: 48
+    dropout: 0.1
+    tuning: lora
+    lora_initialization: A_kaiming_uniform_a_sqrt5_B_zeros_base_frozen
+    lora_rank: 16
+    lora_alpha: 16
+    lora_dropout: 0.1
+    lora_scope: all
+    lora_location: encoder_decoder
+    output_state: decoder
+    decoding_strategy: current
+    decoding_ensemble_size: 4
+    decoding_seed: 42
+    readout: hidden
+    confidence_aware: false
+  representation:
+    type: joint_fold_inverse
+    fold_output_dim: 1024
+    inverse_output_dim: 128
+    branch_projection_dim: 128
+    normalization: layer_norm
+    hidden_dim: 256
+    rewiring_enabled: false
+  fusion:
+    type: prediction_level_residual_sum
+    fold_weight: 1.0
+    inverse_residual_scale_initial: 1.0
+    inverse_residual_scale_trainable: true
+    fold_dropout: 0.0
+    inverse_dropout: 0.0
+  structural_enhancer:
+    type: trunk_pair_state_attention_bias
+    pair_state_dim: 128
+    pair_adapter_dim: 16
+    attention_bias_heads: 8
+    hidden_dim: 256
+    attention_heads: 8
+    dropout: 0.1
+    normalization: layer_norm_pre_and_post
+    residual_gate: sigmoid_scalar
+    residual_gate_initial_logit: -2.0
+    mask_padded_residues: true
+  prediction_head:
+    type: wt_reference_context_conditioned_single_substitution_score
+    local_context: true
+    global_context: masked_mean
+    context_order:
+    - local_residue
+    - mutant_amino_acid_embedding
+    - global_context
+    mutant_amino_acid_embedding_size: 20
+    mutant_amino_acid_embedding_dim: 256
+    score_mlp:
+    - 768
+    - 256
+    - gelu
+    - dropout_0.1
+    - 1
+    wt_reference_subtraction: true
+    output_masking: true
+optimization:
+  output_dir: checkpoints/trained_single
+  epochs: 100
+  run_full_epochs: false
+  precision: amp_when_cuda_available
+  loss: mse
+  weight_decay: 0.01
+  gradient_accumulation: 1
+  learning_rates:
+    pretrained: 1.0e-05
+    lora: 0.0003
+    head: 0.0001
+  optimizer: AdamW
+  optimizer_parameters:
+    betas:
+    - 0.9
+    - 0.999
+    epsilon: 1.0e-08
+    amsgrad: false
+  scheduler:
+    type: ReduceLROnPlateau
+    monitor: spearman
+    mode: max
+    factor: 0.5
+    patience: 5
+    threshold: 0.0001
+    threshold_mode: rel
+    cooldown: 0
+    minimum_learning_rate: 1.0e-06
+    epsilon: 1.0e-08
+  checkpoint_selection:
+    metric: spearman
+    direction: max
+    split: validation
+    strict_improvement: true
+  evaluate_test_each_epoch: true
+  test_role: adaptive_diagnostic
+  save_last_checkpoint: false
+  bootstrap_samples: 0
+  distributed:
+    world_size: 2
+    gpu_ids:
+    - 0
+    - 1
+    sampler: ExactDistributedSampler
+    shuffle: true
+    drop_last: false
+    find_unused_parameters: true
+  early_stopping_enabled: true
+  early_stopping_patience: 20
+provenance:
+  model: single
+  checkpoint: checkpoints/single/best.pt
+  weights_source: published_inference_checkpoint
+  checkpoint_sha256: 11a8eb8709a671a1444108dfa553cde0387bfbb03aa2847197977b5571439df2

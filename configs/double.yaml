@@ -1,0 +1,141 @@
+seed: 42
+task:
+  mutation_type: double
+  target: ddg
+  unit: kcal/mol
+  positive_means: destabilizing
+data:
+  train: dataset/train_double.jsonl
+  validation: dataset/val_double.jsonl
+  test: dataset/test_double.jsonl
+  structure_cache:
+    train: dataset/cache/double/train.pt
+    validation: dataset/cache/double/validation.pt
+    test: dataset/cache/double/test.pt
+    format: mutstabpred_double_structure_v1
+    required_at_runtime: true
+  feature_cache:
+    train: dataset/cache/upstream_features/train.pt
+    validation: dataset/cache/upstream_features/validation.pt
+    test: dataset/cache/upstream_features/test.pt
+    consumed_by_training_loop: false
+    used_by_structure_cache_builder: true
+  protein_batch_size: 1
+  mutation_chunk_size: 4096
+  mutation_position_indexing: zero_based_internal_from_one_based_notation
+model:
+  upstream_checkpoint: checkpoints/single/best.pt
+  upstream_checkpoint_sha256: 11a8eb8709a671a1444108dfa553cde0387bfbb03aa2847197977b5571439df2
+  preserve_upstream_as_separate_checkpoint: true
+  fold_representation: cached_single_fold_residues_and_mask
+  inverse_representation: recompute_protein_mpnn_from_cached_structure_then_projection_and_pair_state_attention
+  decoder_layers: 3
+  adapted_decoder_block: 2
+  decoder_lora:
+    initialization: inherited_from_upstream_checkpoint_do_not_reinitialize
+    rank: 16
+    alpha: 16
+    dropout: 0.1
+    scale: 1.0
+    bias: false
+    targets:
+    - W1
+    - W2
+    - W3
+    - dense.W_in
+    - dense.W_out
+    base_weights_trainable: false
+    base_biases_trainable: false
+  mutation_encoder:
+    adapter_type: residual_layer_norm_down_gelu_dropout_up
+    adapter_residual_up_initialization: zeros
+    residue_dim: 256
+    adapter_bottleneck: 64
+    amino_acid_embedding_dim: 32
+    mutation_dim: 64
+    dropout: 0.1
+    feature_order:
+    - normalized_residue
+    - wt_embedding
+    - mt_embedding
+    - mt_minus_wt_embedding
+  branch_fusion:
+    input_dim: 128
+    output_dim: 64
+    normalization: layer_norm
+    activation: gelu
+    dropout: 0.1
+  prediction_head:
+    type: symmetric_pair_plus_site_contributions
+    final_layer_initialization: site_and_joint_output_weights_and_biases_zero
+    site_mlp:
+    - 64
+    - 64
+    - gelu
+    - dropout_0.1
+    - 1
+    joint_mlp:
+    - 128
+    - 128
+    - gelu
+    - dropout_0.1
+    - 64
+    - gelu
+    - 1
+    joint_ordering: average_forward_and_swapped_site_order
+    final_formula: joint_mean_plus_site_i_plus_site_j
+    single_reference_inputs:
+      diagnostic_only: true
+      used_in_final_prediction: false
+optimization:
+  maximum_epochs: 100
+  loss: mse
+  protein_loss_reduction: sample_mean
+  optimizer: AdamW
+  optimizer_parameters:
+    betas:
+    - 0.9
+    - 0.999
+    epsilon: 1.0e-08
+    amsgrad: false
+  chunk_loss_weighting: chunk_sample_count_divided_by_total_protein_mutation_count
+  optimizer_step_frequency: once_per_protein
+  protein_order: seeded_torch_randperm_of_seed_plus_one_based_epoch
+  weight_decay: 0.01
+  learning_rates:
+    prediction_head: 0.0001
+    decoder_lora: 0.0003
+  precision: amp_when_cuda_available
+  early_stopping_patience: 20
+  checkpoint_selection:
+    metric: validation_sample_micro_spearman
+    direction: max
+    strict_improvement: true
+  scheduler:
+    type: ReduceLROnPlateau
+    monitor: validation_sample_micro_spearman
+    mode: max
+    factor: 0.5
+    patience: 5
+    threshold: 0.0001
+    threshold_mode: rel
+    cooldown: 0
+    minimum_learning_rate: 1.0e-06
+    epsilon: 1.0e-08
+  evaluate_test_each_epoch: true
+  test_role: adaptive_diagnostic
+  bootstrap_samples: 0
+  early_stopping_enabled: true
+evaluation:
+  bootstrap_samples: 0
+  test_role: adaptive_diagnostic
+  classification_threshold: 0.0
+  stabilizing_threshold: -0.5
+  top_k:
+  - 10
+  - 30
+provenance:
+  model: double
+  checkpoint: checkpoints/double/best.pt
+  weights_source: published_inference_checkpoint
+  checkpoint_sha256: fcaa056b4a0d19cdf79289f1c408ea5ebcc497050b9b44cb3a9234ac51417822
